@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title> Canopy Network New York</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--paper:#fff;--line:#d8d8d8;--muted:#777;--soft:#f5f5f5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--paper)}
+button,input{font:inherit}
+button{cursor:pointer}
+.cover{min-height:100svh;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:34px 5vw 28px;border-bottom:1px solid var(--ink);scroll-snap-align:start;background:#fff}
+.cover-top,.cover-bottom{display:flex;justify-content:space-between;gap:20px;align-items:center;font:10px Georgia,"Times New Roman",serif;letter-spacing:.06em;text-transform:uppercase}
+.cover-center{width:min(900px,100%);margin:auto;position:relative;padding:10vh 0 12vh}
+.cover-index{font:10px Georgia,"Times New Roman",serif;letter-spacing:.06em;text-transform:uppercase;color:#777;margin-bottom:26px}
+.cover h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(52px,10vw,142px);font-weight:400;letter-spacing:-.075em;line-height:.82;margin:0;max-width:850px}
+.cover-sub{max-width:330px;margin:34px 0 0 auto;font-size:12px;line-height:1.65;color:#555}
+.enter{display:inline-flex;align-items:center;gap:18px;margin-top:38px;padding:0 0 8px;border:0;border-bottom:1px solid #111;background:none;color:#111;font:10px Georgia,"Times New Roman",serif;letter-spacing:.06em;text-transform:uppercase}
+.enter span{font-size:17px;transition:transform .2s}.enter:hover span{transform:translateY(4px)}
+.cover-pattern{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
+.cover-top,.cover-bottom,.cover-center{position:relative;z-index:1}
+.analysis{min-height:72vh;padding:82px 24px 90px;display:flex;align-items:center;justify-content:center;scroll-snap-align:start}
+.analysis-inner{width:min(520px,100%);text-align:center}
+.eyebrow,.mono,.legend,.footnote{font-family:Georgia,"Times New Roman",serif;text-transform:uppercase;letter-spacing:.06em}
+.eyebrow{font-size:10px;color:#777;margin-bottom:22px}
+.analysis h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(34px,5vw,62px);letter-spacing:-.045em;line-height:1;margin:0 0 18px}
+.description{font-size:12px;line-height:1.6;color:#777;max-width:390px;margin:0 auto 42px}
+.point-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;text-align:left;margin-top:28px}
+.point label{display:block;font:10px Georgia,"Times New Roman",serif;letter-spacing:.1em;margin:0 0 8px;color:#555}
+.point input{width:100%;border:0;border-bottom:1px solid #999;border-radius:0;background:#fff;padding:12px 2px;font-size:12px;outline:none;color:#111}
+.point input:focus{border-color:#111}
+.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:22px 0 36px}
+.actions button,.map-tools button{background:#fff;border:1px solid #111;color:#111;padding:11px 16px;font:10px Georgia,"Times New Roman",serif;letter-spacing:.08em;text-transform:uppercase}
+.actions button.primary{background:#111;color:#fff;min-width:170px}
+.actions button:hover,.map-tools button:hover{background:#eee;color:#111}
+.actions button.primary:hover{background:#444;color:#fff}
+.metric{margin:0 auto 24px;max-width:340px;padding:18px 0 20px;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
+.metric strong{display:block;font:400 clamp(48px,7vw,76px)/1 Georgia,'Times New Roman',serif;letter-spacing:-.06em}
+.metric span{display:block;margin-top:8px;font:10px Georgia,"Times New Roman",serif;letter-spacing:.04em;color:#666}
+.metric-bar{height:2px;background:#e5e5e5;margin:17px auto 0;width:72%;overflow:hidden}
+.metric-bar i{display:block;height:100%;width:0;background:#111;transition:width .25s}
+.slider-wrap{width:min(360px,90%);margin:0 auto 42px;text-align:center}
+.slider-head{display:flex;justify-content:flex-end;align-items:center;font:10px Georgia,"Times New Roman",serif;text-transform:uppercase;letter-spacing:.08em;color:#555;margin-bottom:10px}
+.slider-wrap input{width:100%;accent-color:#111;cursor:pointer;margin:0}
+.slider-note{font-size:10px;color:#888;line-height:1.5;margin-top:9px}
+.stats{display:flex;justify-content:center;gap:34px;margin:30px 0 0;flex-wrap:wrap}
+.stat strong{display:block;font:20px Georgia,serif;font-weight:400}.stat span{display:block;font:9px Georgia,"Times New Roman",serif;letter-spacing:.08em;color:#777;margin-top:5px}
+#status{font-size:11px;line-height:1.5;color:#555;min-height:16px;margin:18px auto 0;max-width:440px}
+.map-section{padding:0 0 30px;scroll-snap-align:start}
+.map-heading{padding:30px 5vw 20px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.map-heading h2{font:400 clamp(28px,4vw,48px) Georgia,serif;letter-spacing:-.04em;margin:0}
+.map-heading p{font:10px Georgia,"Times New Roman",serif;letter-spacing:.08em;text-transform:uppercase;color:#777;margin:0}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:min(80vh,860px);min-height:560px;border-top:1px solid #CBCBCB;border-bottom:1px solid #CBCBCB}
+.map-wrap{position:relative;width:100%;height:100%;min-height:0;background:#fff}
+.scope-note{position:absolute;z-index:3;left:18px;bottom:18px;max-width:260px;padding:8px 11px;background:rgba(255,255,255,.88);border:1px solid #111;font:9px/1.5 Georgia,"Times New Roman",serif;letter-spacing:.08em;text-transform:uppercase;color:#111;pointer-events:none}
+.analysis-panel{border-left:1px solid #CBCBCB;padding:24px 26px 28px;overflow-y:auto;background:#fff;text-align:left}
+.analysis-panel .metric{max-width:none;margin:0 0 20px;padding:14px 0 16px}
+.analysis-panel .metric strong{font-size:clamp(44px,5vw,64px)}
+.analysis-panel .metric-bar{width:100%;margin:14px 0 0}
+.panel-box{border:1px solid #cbcbcb;padding:16px 16px 18px;margin:0 0 12px}
+.analysis-panel .metric{border:0;padding:0;margin:0}
+.analysis-panel .route-options,.analysis-panel .season-wrap{margin:0}
+.analysis-panel .actions{margin:18px 0 0}
+.analysis-panel .stats{margin:0}
+.panel-label{font:10px Georgia,"Times New Roman",serif;letter-spacing:.1em;text-transform:uppercase;color:#555;margin:0 0 8px}
+.route-options{display:flex;flex-direction:column;gap:6px;margin:0 0 22px}
+.route-options:empty::before{content:"Routes will appear here";font:10px Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#999}
+.route-option{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;border:1px solid #ccc;background:#fff;color:#111;font:12px Georgia,"Times New Roman",serif;text-align:left}
+.route-option small{display:block;margin-top:3px;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#777}
+.route-option strong{font:400 22px Georgia,serif;letter-spacing:-.03em}
+.route-option.active{border-color:#111;box-shadow:inset 3px 0 0 #111}
+.route-option:hover{background:#f5f5f5}
+.season-wrap{margin:0 0 22px}
+.season-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.season-head b{font:400 14px Georgia,serif;color:#111}
+.season-wrap input{width:100%;accent-color:#111;cursor:pointer;margin:0}
+.season-ticks{display:flex;justify-content:space-between;margin-top:6px;font:9px Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:#777}
+.analysis-panel .slider-note{margin-top:8px}
+.analysis-panel .point-grid{grid-template-columns:1fr;gap:16px;margin-top:0}
+.analysis-panel .actions{justify-content:flex-start;margin:20px 0 22px}
+.analysis-panel .stats{justify-content:flex-start;gap:26px;margin:0}
+.analysis-panel #status{margin:16px 0 0;max-width:none}
+.point{position:relative}
+.suggest{position:absolute;left:0;right:0;top:100%;z-index:10;margin:0;padding:0;list-style:none;background:#fff;border:1px solid #111;max-height:230px;overflow:auto;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.suggest[hidden]{display:none}
+.suggest li{padding:9px 11px;font:12px/1.35 Georgia,"Times New Roman",serif;cursor:pointer;border-bottom:1px solid #eee;color:#111}
+.suggest li:last-child{border-bottom:0}
+.suggest li.on,.suggest li:hover{background:#f2f2f2}
+.suggest small{display:block;margin-top:1px;font-size:10px;color:#777}
+.route-option>span{flex:1}
+.route-option strong{margin-left:14px}
+.route-option em{display:inline-block;margin-left:8px;padding:2px 6px;background:#111;color:#fff;font:normal 9px Georgia,serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:1px}
+.opt-bar{display:block;height:2px;background:#e5e5e5;margin-top:8px}
+.opt-bar b{display:block;height:100%;background:#111}
+.tree-tip.mapboxgl-popup{pointer-events:none}
+.tree-tip .mapboxgl-popup-content{background:rgba(255,255,255,.82);color:#000;padding:10px 13px 11px;border-radius:0;border:1px solid rgba(0,0,0,.18);box-shadow:0 2px 10px rgba(0,0,0,.1);font:11px/1.5 Georgia,"Times New Roman",serif;min-width:170px}
+.tree-tip .mapboxgl-popup-tip{display:none}
+.tree-tip h4{margin:0 0 1px;font:400 15px Georgia,serif;text-transform:capitalize;color:#000}
+.tree-tip em{display:block;margin-bottom:7px;font-size:10px;color:#333}
+.tree-tip dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.tree-tip dt{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#444;padding-top:2px}
+.tree-tip dd{margin:0;color:#000;text-transform:capitalize}
+@media(max-width:900px){.workspace{display:block;height:auto;min-height:0}.map-wrap{height:68vh;min-height:470px}.analysis-panel{border-left:0;border-top:1px solid #CBCBCB;overflow:visible}}
+#map{position:absolute;inset:0}
+.map-tools{position:absolute;z-index:3;right:18px;top:18px;display:flex;gap:7px}
+.map-tools button{background:rgba(255,255,255,.94)}
+.map-caption{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:13px 5vw 0;font:9px Georgia,"Times New Roman",serif;letter-spacing:.08em;text-transform:uppercase;color:#777}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:9px;color:#555}.legend span{display:flex;align-items:center;gap:7px}.legend i{width:8px;height:8px;display:inline-block;background:#CBCBCB;border-radius:50%}.legend i.line{width:22px;height:2px;border-radius:0}
+.mapboxgl-ctrl-group{border-radius:0!important;box-shadow:none!important;border:1px solid #bbb!important}.mapboxgl-ctrl button{background:#fff!important}
+.mapboxgl-ctrl-attrib{font-size:9px!important}
+@media(max-width:650px){.cover{padding:24px}.cover-top,.cover-bottom{font-size:8px}.cover-pattern{opacity:.72}.cover-sub{margin:30px 0 0;font-size:11px}.analysis{padding:80px 22px}.point-grid{grid-template-columns:1fr}.map-heading{align-items:start;flex-direction:column}.map-wrap{height:68vh;min-height:470px}.map-tools{right:10px;top:10px}.stats{gap:22px}}
+</style>
+</head>
+<body>
+  <section class="cover" id="cover">
+    <div class="cover-top"><span>Urban Canopy / NYC</span><span>Data Visualisation</span></div>
+    <div class="cover-left">
+      <svg class="cover-pattern" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><path d="M1071.3,343.2 l10.0,-10.0" stroke="#999" stroke-width="1.2" opacity="0.19"/><path d="M307.5,285.4 l10.2,-10.2" stroke="#999" stroke-width="1.2" opacity="0.21"/><path d="M228.5,786.2 l6.9,-6.9" stroke="#999" stroke-width="1.2" opacity="0.13"/><path d="M636.6,104.1 l6.2,-6.2" stroke="#999" stroke-width="1.2" opacity="0.13"/><path d="M1229.3,589.9 l10.1,-10.1" stroke="#999" stroke-width="1.2" opacity="0.16"/><path d="M704.8,500.9 l8.3,-8.3" stroke="#999" stroke-width="1.2" opacity="0.27"/><path d="M638.0,698.3 l5.6,-5.6" stroke="#999" stroke-width="1.2" opacity="0.23"/><path d="M934.1,348.2 l6.1,-6.1" stroke="#999" stroke-width="1.2" opacity="0.24"/><path d="M784.4,563.7 l5.9,-5.9" stroke="#999" stroke-width="1.2" opacity="0.12"/><path d="M75.6,124.8 l8.5,-8.5" stroke="#999" stroke-width="1.2" opacity="0.27"/><path d="M621.8,253.8 l11.8,-11.8" stroke="#999" stroke-width="1.2" opacity="0.19"/><path d="M404.8,95.7 l8.2,-8.2" stroke="#999" stroke-width="1.2" opacity="0.19"/><path d="M519.5,609.0 l9.1,-9.1" stroke="#999" stroke-width="1.2" opacity="0.14"/><path d="M916.9,283.1 l11.9,-11.9" stroke="#999" stroke-width="1.2" opacity="0.24"/><path d="M151.9,131.6 l6.8,-6.8" stroke="#999" stroke-width="1.2" opacity="0.15"/><path d="M629.0,825.1 l10.9,-10.9" stroke="#999" stroke-width="1.2" opacity="0.23"/><path d="M1301.7,239.4 l8.4,-8.4" stroke="#999" stroke-width="1.2" opacity="0.23"/><path d="M447.9,857.6 l8.0,-8.0" stroke="#999" stroke-width="1.2" opacity="0.22"/><path d="M224.6,475.5 l8.3,-8.3" stroke="#999" stroke-width="1.2" opacity="0.18"/><path d="M592.0,657.7 l11.3,-11.3" stroke="#999" stroke-width="1.2" opacity="0.22"/><path d="M1077.7,646.4 l10.2,-10.2" stroke="#999" stroke-width="1.2" opacity="0.24"/><path d="M1046.8,721.4 l10.1,-10.1" stroke="#999" stroke-width="1.2" opacity="0.16"/><path d="M1352.7,670.6 l11.1,-11.1" stroke="#999" stroke-width="1.2" opacity="0.13"/><path d="M1323.7,770.9 l11.6,-11.6" stroke="#999" stroke-width="1.2" opacity="0.22"/><path d="M1231.9,443.6 l7.2,-7.2" stroke="#999" stroke-width="1.2" opacity="0.19"/><path d="M466.4,577.0 l9.7,-9.7" stroke="#999" stroke-width="1.2" opacity="0.19"/><path d="M973.4,578.3 l10.1,-10.1" stroke="#999" stroke-width="1.2" opacity="0.12"/><path d="M1309.2,667.1 l7.4,-7.4" stroke="#999" stroke-width="1.2" opacity="0.25"/><path d="M947.1,416.9 l8.3,-8.3" stroke="#999" stroke-width="1.2" opacity="0.20"/><path d="M835.8,618.6 l10.7,-10.7" stroke="#999" stroke-width="1.2" opacity="0.17"/><path d="M1042.3,76.5 l9.8,-9.8" stroke="#999" stroke-width="1.2" opacity="0.15"/><path d="M717.1,47.5 l10.1,-10.1" stroke="#999" stroke-width="1.2" opacity="0.19"/><path d="M1076.3,811.5 l11.1,-11.1" stroke="#999" stroke-width="1.2" opacity="0.23"/><path d="M477.2,283.5 l5.3,-5.3" stroke="#999" stroke-width="1.2" opacity="0.25"/><path d="M776.5,549.7 l5.5,-5.5" stroke="#999" stroke-width="1.2" opacity="0.17"/><path d="M1007.8,555.8 l10.0,-10.0" stroke="#999" stroke-width="1.2" opacity="0.21"/><path d="M325.5,395.2 l7.0,-7.0" stroke="#999" stroke-width="1.2" opacity="0.26"/><path d="M64.2,643.5 l6.6,-6.6" stroke="#999" stroke-width="1.2" opacity="0.25"/><path d="M366.0,501.7 l11.8,-11.8" stroke="#999" stroke-width="1.2" opacity="0.23"/><path d="M110.2,786.2 l10.9,-10.9" stroke="#999" stroke-width="1.2" opacity="0.17"/><path d="M1371.2,753.7 l8.6,-8.6" stroke="#999" stroke-width="1.2" opacity="0.16"/><path d="M578.5,837.6 l12.0,-12.0" stroke="#999" stroke-width="1.2" opacity="0.15"/><circle cx="17.7" cy="572.8" r="2.3" fill="#333" opacity="0.23"/><circle cx="953.5" cy="476.4" r="1.4" fill="#333" opacity="0.19"/><circle cx="580.2" cy="499.1" r="2.4" fill="#333" opacity="0.37"/><circle cx="1207.7" cy="586.6" r="1.2" fill="#333" opacity="0.43"/><circle cx="937.7" cy="509.6" r="1.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.29"/><circle cx="570.5" cy="726.2" r="5.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.45"/><circle cx="253.9" cy="316.2" r="2.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.42"/><circle cx="574.8" cy="318.4" r="1.6" fill="#333" opacity="0.45"/><circle cx="1136.0" cy="807.4" r="2.4" fill="#333" opacity="0.47"/><circle cx="717.3" cy="425.6" r="2.6" fill="none" stroke="#777" stroke-width="1.2" opacity="0.19"/><circle cx="198.6" cy="417.9" r="4.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.30"/><circle cx="540.3" cy="219.7" r="2.2" fill="#333" opacity="0.20"/><circle cx="297.4" cy="555.2" r="1.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.47"/><circle cx="754.6" cy="724.3" r="1.5" fill="#333" opacity="0.22"/><circle cx="1072.6" cy="677.1" r="1.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.23"/><circle cx="442.4" cy="371.5" r="2.9" fill="#333" opacity="0.43"/><circle cx="47.5" cy="207.6" r="1.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.46"/><circle cx="285.8" cy="237.6" r="3.1" fill="none" stroke="#777" stroke-width="1.2" opacity="0.20"/><circle cx="899.9" cy="274.0" r="1.3" fill="#333" opacity="0.28"/><circle cx="8.0" cy="361.0" r="2.5" fill="#333" opacity="0.32"/><circle cx="335.8" cy="218.1" r="1.3" fill="#333" opacity="0.31"/><circle cx="1355.2" cy="270.8" r="1.5" fill="#333" opacity="0.41"/><circle cx="319.1" cy="210.6" r="2.2" fill="#333" opacity="0.29"/><circle cx="1147.0" cy="263.7" r="1.5" fill="none" stroke="#777" stroke-width="1.2" opacity="0.29"/><circle cx="588.8" cy="97.1" r="1.8" fill="#333" opacity="0.41"/><circle cx="1191.0" cy="415.0" r="2.3" fill="#333" opacity="0.20"/><circle cx="1310.0" cy="387.5" r="1.9" fill="#333" opacity="0.43"/><circle cx="578.1" cy="593.3" r="4.8" fill="#333" opacity="0.33"/><circle cx="1130.1" cy="374.3" r="1.9" fill="none" stroke="#777" stroke-width="1.2" opacity="0.26"/><circle cx="1381.7" cy="479.2" r="2.5" fill="none" stroke="#777" stroke-width="1.2" opacity="0.30"/><circle cx="325.6" cy="638.0" r="3.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.33"/><circle cx="136.1" cy="791.6" r="2.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.34"/><circle cx="865.4" cy="338.1" r="2.3" fill="#333" opacity="0.47"/><circle cx="794.1" cy="731.5" r="2.5" fill="#333" opacity="0.38"/><circle cx="1232.4" cy="533.9" r="1.1" fill="#333" opacity="0.46"/><circle cx="204.9" cy="436.5" r="2.7" fill="none" stroke="#777" stroke-width="1.2" opacity="0.30"/><circle cx="1292.4" cy="517.4" r="2.4" fill="#333" opacity="0.24"/><circle cx="1062.7" cy="329.4" r="1.3" fill="#333" opacity="0.49"/><circle cx="416.7" cy="489.5" r="1.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.32"/><circle cx="74.8" cy="516.4" r="1.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.24"/><circle cx="106.9" cy="714.7" r="1.7" fill="#333" opacity="0.48"/><circle cx="1329.7" cy="784.7" r="1.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.27"/><circle cx="805.8" cy="591.5" r="2.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.35"/><circle cx="231.1" cy="362.3" r="2.4" fill="#333" opacity="0.50"/><circle cx="671.0" cy="423.3" r="1.6" fill="#333" opacity="0.29"/><circle cx="1368.8" cy="308.1" r="2.9" fill="#333" opacity="0.44"/><circle cx="791.0" cy="459.0" r="1.7" fill="none" stroke="#777" stroke-width="1.2" opacity="0.51"/><circle cx="652.0" cy="526.0" r="1.4" fill="#333" opacity="0.40"/><circle cx="394.9" cy="812.7" r="1.6" fill="#333" opacity="0.34"/><circle cx="642.3" cy="535.5" r="4.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.24"/><circle cx="1367.9" cy="337.4" r="2.5" fill="none" stroke="#777" stroke-width="1.2" opacity="0.35"/><circle cx="632.9" cy="362.4" r="3.2" fill="#333" opacity="0.20"/><circle cx="221.0" cy="134.9" r="1.1" fill="#333" opacity="0.22"/><circle cx="1176.7" cy="588.3" r="4.3" fill="#333" opacity="0.36"/><circle cx="322.9" cy="222.8" r="3.3" fill="#333" opacity="0.46"/><circle cx="871.3" cy="498.3" r="2.2" fill="#333" opacity="0.38"/><circle cx="994.8" cy="267.5" r="3.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.31"/><circle cx="553.9" cy="346.8" r="1.9" fill="none" stroke="#777" stroke-width="1.2" opacity="0.43"/><circle cx="512.9" cy="369.4" r="1.0" fill="#333" opacity="0.28"/><circle cx="1024.6" cy="403.3" r="1.3" fill="#333" opacity="0.29"/><circle cx="365.9" cy="628.7" r="2.9" fill="none" stroke="#777" stroke-width="1.2" opacity="0.19"/><circle cx="511.9" cy="669.9" r="4.0" fill="#333" opacity="0.33"/><circle cx="904.9" cy="541.8" r="2.9" fill="#333" opacity="0.28"/><circle cx="535.6" cy="275.3" r="1.7" fill="#333" opacity="0.21"/><circle cx="443.0" cy="253.1" r="1.6" fill="#333" opacity="0.46"/><circle cx="327.1" cy="222.9" r="1.1" fill="none" stroke="#777" stroke-width="1.2" opacity="0.27"/><circle cx="1400.8" cy="345.5" r="1.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.24"/><circle cx="1172.5" cy="422.1" r="1.7" fill="#333" opacity="0.43"/><circle cx="522.7" cy="550.1" r="3.2" fill="#333" opacity="0.37"/><circle cx="792.5" cy="575.4" r="2.4" fill="#333" opacity="0.42"/><circle cx="1315.8" cy="559.2" r="1.1" fill="#333" opacity="0.44"/><circle cx="68.2" cy="684.2" r="2.0" fill="none" stroke="#777" stroke-width="1.2" opacity="0.30"/><circle cx="947.8" cy="628.6" r="4.9" fill="#333" opacity="0.27"/><circle cx="1287.0" cy="480.5" r="4.4" fill="#333" opacity="0.26"/><circle cx="1093.0" cy="353.0" r="1.3" fill="none" stroke="#777" stroke-width="1.2" opacity="0.20"/><circle cx="95.7" cy="379.8" r="1.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.43"/><circle cx="1026.8" cy="600.2" r="4.2" fill="#333" opacity="0.24"/><circle cx="376.4" cy="464.7" r="3.8" fill="#333" opacity="0.44"/><circle cx="195.7" cy="600.2" r="1.0" fill="#333" opacity="0.40"/><circle cx="503.5" cy="615.0" r="5.0" fill="#333" opacity="0.30"/><circle cx="1432.6" cy="355.1" r="2.0" fill="#333" opacity="0.41"/><circle cx="838.7" cy="573.1" r="5.0" fill="none" stroke="#777" stroke-width="1.2" opacity="0.40"/><circle cx="730.5" cy="500.7" r="2.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.20"/><circle cx="766.1" cy="555.2" r="1.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.24"/><circle cx="745.1" cy="449.7" r="4.5" fill="#333" opacity="0.36"/><circle cx="877.6" cy="641.1" r="2.6" fill="none" stroke="#777" stroke-width="1.2" opacity="0.50"/><circle cx="776.9" cy="340.7" r="3.7" fill="#333" opacity="0.25"/><circle cx="852.8" cy="717.3" r="1.7" fill="#333" opacity="0.42"/><circle cx="1426.3" cy="407.2" r="1.6" fill="#333" opacity="0.40"/><circle cx="1356.8" cy="618.8" r="1.4" fill="#333" opacity="0.39"/><circle cx="31.1" cy="24.0" r="1.3" fill="none" stroke="#777" stroke-width="1.2" opacity="0.37"/><circle cx="1436.1" cy="255.9" r="3.5" fill="#333" opacity="0.33"/><circle cx="1234.9" cy="323.1" r="4.3" fill="#333" opacity="0.18"/><circle cx="620.0" cy="526.9" r="2.0" fill="none" stroke="#777" stroke-width="1.2" opacity="0.42"/><circle cx="1173.9" cy="354.8" r="1.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.19"/><circle cx="652.7" cy="404.1" r="1.9" fill="none" stroke="#777" stroke-width="1.2" opacity="0.25"/><circle cx="369.1" cy="418.3" r="4.4" fill="#333" opacity="0.35"/><circle cx="443.3" cy="644.6" r="1.6" fill="none" stroke="#777" stroke-width="1.2" opacity="0.25"/><circle cx="1115.2" cy="672.4" r="2.0" fill="none" stroke="#777" stroke-width="1.2" opacity="0.22"/><circle cx="1009.5" cy="461.9" r="3.3" fill="none" stroke="#777" stroke-width="1.2" opacity="0.23"/><circle cx="483.2" cy="294.7" r="1.4" fill="#333" opacity="0.30"/><circle cx="1310.0" cy="745.2" r="1.0" fill="#333" opacity="0.43"/><circle cx="65.9" cy="417.0" r="2.3" fill="none" stroke="#777" stroke-width="1.2" opacity="0.40"/><circle cx="366.8" cy="782.2" r="1.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.34"/><circle cx="882.7" cy="449.0" r="1.4" fill="#333" opacity="0.28"/><circle cx="564.4" cy="706.5" r="1.9" fill="#333" opacity="0.23"/><circle cx="21.8" cy="383.4" r="2.1" fill="#333" opacity="0.21"/><circle cx="234.5" cy="802.4" r="3.9" fill="#333" opacity="0.19"/><circle cx="1308.0" cy="442.7" r="1.3" fill="#333" opacity="0.37"/><circle cx="1295.4" cy="430.6" r="3.9" fill="#333" opacity="0.51"/><circle cx="1073.0" cy="277.6" r="1.7" fill="none" stroke="#777" stroke-width="1.2" opacity="0.29"/><circle cx="989.5" cy="592.2" r="3.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.23"/><circle cx="1226.7" cy="505.1" r="2.2" fill="#333" opacity="0.50"/><circle cx="1116.3" cy="685.0" r="1.2" fill="#333" opacity="0.32"/><circle cx="1220.6" cy="367.0" r="2.4" fill="#333" opacity="0.28"/><circle cx="170.4" cy="783.2" r="2.3" fill="#333" opacity="0.33"/><circle cx="13.4" cy="788.5" r="1.7" fill="#333" opacity="0.43"/><circle cx="119.0" cy="131.2" r="1.7" fill="#333" opacity="0.50"/><circle cx="1053.0" cy="389.2" r="1.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.19"/><circle cx="455.3" cy="375.9" r="1.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.38"/><circle cx="391.8" cy="819.0" r="1.7" fill="#333" opacity="0.40"/><circle cx="579.7" cy="581.2" r="1.4" fill="#333" opacity="0.23"/><circle cx="938.4" cy="535.0" r="2.7" fill="none" stroke="#777" stroke-width="1.2" opacity="0.23"/><circle cx="941.7" cy="313.0" r="1.5" fill="#333" opacity="0.49"/><circle cx="125.9" cy="365.4" r="3.1" fill="none" stroke="#777" stroke-width="1.2" opacity="0.38"/><circle cx="272.3" cy="499.4" r="2.6" fill="#333" opacity="0.51"/><circle cx="204.9" cy="243.9" r="4.6" fill="#333" opacity="0.47"/><circle cx="421.0" cy="354.0" r="1.9" fill="#333" opacity="0.20"/><circle cx="545.0" cy="400.7" r="1.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.37"/><circle cx="107.5" cy="461.4" r="1.4" fill="#333" opacity="0.37"/><circle cx="1074.0" cy="461.7" r="1.3" fill="#333" opacity="0.20"/><circle cx="490.3" cy="328.1" r="1.9" fill="none" stroke="#777" stroke-width="1.2" opacity="0.49"/><circle cx="751.2" cy="512.3" r="1.7" fill="#333" opacity="0.28"/><circle cx="335.5" cy="468.1" r="1.9" fill="none" stroke="#777" stroke-width="1.2" opacity="0.38"/><circle cx="1384.7" cy="306.2" r="3.1" fill="#333" opacity="0.26"/><circle cx="108.2" cy="725.0" r="1.5" fill="#333" opacity="0.42"/><circle cx="988.9" cy="568.3" r="2.9" fill="#333" opacity="0.35"/><circle cx="62.2" cy="328.9" r="2.3" fill="none" stroke="#777" stroke-width="1.2" opacity="0.45"/><circle cx="219.3" cy="397.8" r="5.0" fill="#333" opacity="0.23"/><circle cx="1240.3" cy="511.7" r="1.5" fill="#333" opacity="0.43"/><circle cx="191.6" cy="543.7" r="3.3" fill="none" stroke="#777" stroke-width="1.2" opacity="0.42"/><circle cx="708.5" cy="224.0" r="3.3" fill="none" stroke="#777" stroke-width="1.2" opacity="0.50"/><circle cx="977.2" cy="713.0" r="1.7" fill="none" stroke="#777" stroke-width="1.2" opacity="0.19"/><circle cx="979.0" cy="205.8" r="2.3" fill="#333" opacity="0.34"/><circle cx="974.9" cy="699.9" r="1.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.49"/><circle cx="501.0" cy="575.9" r="1.9" fill="none" stroke="#777" stroke-width="1.2" opacity="0.46"/><circle cx="1274.2" cy="668.2" r="1.9" fill="#333" opacity="0.48"/><circle cx="148.9" cy="382.9" r="1.1" fill="none" stroke="#777" stroke-width="1.2" opacity="0.52"/><circle cx="794.5" cy="161.5" r="2.9" fill="#333" opacity="0.49"/><circle cx="341.5" cy="112.4" r="1.7" fill="#333" opacity="0.50"/><circle cx="710.5" cy="630.6" r="2.6" fill="#333" opacity="0.29"/><circle cx="1404.4" cy="573.5" r="1.8" fill="#333" opacity="0.43"/><circle cx="1401.9" cy="518.9" r="1.8" fill="#333" opacity="0.45"/><circle cx="862.2" cy="555.4" r="2.9" fill="#333" opacity="0.49"/><circle cx="191.2" cy="485.1" r="1.3" fill="none" stroke="#777" stroke-width="1.2" opacity="0.40"/><circle cx="59.4" cy="432.8" r="1.6" fill="#333" opacity="0.24"/><circle cx="856.3" cy="721.4" r="1.6" fill="#333" opacity="0.30"/><circle cx="564.4" cy="556.6" r="2.3" fill="#333" opacity="0.49"/><circle cx="492.2" cy="548.0" r="1.7" fill="none" stroke="#777" stroke-width="1.2" opacity="0.33"/><circle cx="464.6" cy="494.5" r="1.9" fill="#333" opacity="0.47"/><circle cx="568.0" cy="778.7" r="3.3" fill="#333" opacity="0.36"/><circle cx="879.5" cy="768.9" r="1.1" fill="#333" opacity="0.26"/><circle cx="47.4" cy="534.4" r="3.2" fill="#333" opacity="0.26"/><circle cx="74.4" cy="299.4" r="2.5" fill="#333" opacity="0.22"/><circle cx="349.3" cy="497.8" r="1.7" fill="#333" opacity="0.29"/><circle cx="484.0" cy="83.8" r="3.1" fill="#333" opacity="0.47"/><circle cx="982.8" cy="505.3" r="2.9" fill="#333" opacity="0.18"/><circle cx="327.5" cy="456.7" r="2.5" fill="none" stroke="#777" stroke-width="1.2" opacity="0.32"/><circle cx="872.2" cy="610.8" r="2.0" fill="none" stroke="#777" stroke-width="1.2" opacity="0.21"/><circle cx="1082.1" cy="337.7" r="2.3" fill="#333" opacity="0.25"/><circle cx="1380.1" cy="616.6" r="2.2" fill="#333" opacity="0.50"/><circle cx="760.4" cy="482.1" r="1.2" fill="#333" opacity="0.38"/><circle cx="912.9" cy="550.2" r="2.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.49"/><circle cx="862.1" cy="522.3" r="1.5" fill="none" stroke="#777" stroke-width="1.2" opacity="0.27"/><circle cx="202.8" cy="559.7" r="2.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.24"/><circle cx="176.8" cy="419.1" r="1.6" fill="none" stroke="#777" stroke-width="1.2" opacity="0.44"/><circle cx="464.3" cy="284.6" r="1.3" fill="#333" opacity="0.31"/><circle cx="291.1" cy="368.2" r="5.0" fill="#333" opacity="0.24"/><circle cx="1387.5" cy="369.8" r="4.9" fill="#333" opacity="0.32"/><circle cx="1086.4" cy="423.7" r="2.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.46"/><circle cx="75.3" cy="625.0" r="1.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.51"/><circle cx="1350.6" cy="343.6" r="2.6" fill="#333" opacity="0.22"/><circle cx="586.6" cy="405.9" r="1.8" fill="#333" opacity="0.39"/><circle cx="152.7" cy="720.6" r="2.9" fill="none" stroke="#777" stroke-width="1.2" opacity="0.28"/><circle cx="534.3" cy="552.3" r="2.7" fill="#333" opacity="0.39"/><circle cx="372.7" cy="336.6" r="1.6" fill="none" stroke="#777" stroke-width="1.2" opacity="0.30"/><circle cx="89.6" cy="251.7" r="1.9" fill="#333" opacity="0.22"/><circle cx="842.3" cy="662.6" r="1.4" fill="#333" opacity="0.29"/><circle cx="1149.1" cy="747.4" r="1.5" fill="none" stroke="#777" stroke-width="1.2" opacity="0.47"/><circle cx="1053.0" cy="580.4" r="2.9" fill="none" stroke="#777" stroke-width="1.2" opacity="0.41"/><circle cx="23.9" cy="229.3" r="1.3" fill="#333" opacity="0.48"/><circle cx="1247.3" cy="453.7" r="1.4" fill="#333" opacity="0.22"/><circle cx="101.8" cy="571.7" r="2.2" fill="#333" opacity="0.43"/><circle cx="400.2" cy="503.3" r="3.0" fill="#333" opacity="0.30"/><circle cx="650.2" cy="876.0" r="1.8" fill="#333" opacity="0.48"/><circle cx="125.9" cy="664.3" r="1.5" fill="#333" opacity="0.52"/><circle cx="867.0" cy="533.6" r="1.3" fill="#333" opacity="0.42"/><circle cx="244.7" cy="432.1" r="2.1" fill="#333" opacity="0.43"/><circle cx="632.2" cy="701.8" r="1.0" fill="#333" opacity="0.25"/><circle cx="1079.6" cy="465.4" r="2.6" fill="none" stroke="#777" stroke-width="1.2" opacity="0.44"/><circle cx="549.9" cy="406.2" r="1.1" fill="#333" opacity="0.26"/><circle cx="188.2" cy="420.2" r="2.5" fill="#333" opacity="0.30"/><circle cx="651.6" cy="401.2" r="2.4" fill="#333" opacity="0.34"/><circle cx="763.4" cy="343.3" r="1.2" fill="#333" opacity="0.32"/><circle cx="1067.5" cy="373.0" r="1.4" fill="#333" opacity="0.36"/><circle cx="276.2" cy="364.8" r="2.9" fill="#333" opacity="0.40"/><circle cx="915.4" cy="639.5" r="3.1" fill="#333" opacity="0.46"/><circle cx="442.2" cy="648.7" r="2.7" fill="#333" opacity="0.46"/><circle cx="1303.1" cy="185.1" r="1.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.42"/><circle cx="833.2" cy="474.3" r="1.1" fill="#333" opacity="0.48"/><circle cx="63.5" cy="535.8" r="3.5" fill="none" stroke="#777" stroke-width="1.2" opacity="0.32"/><circle cx="107.1" cy="609.5" r="1.3" fill="#333" opacity="0.43"/><circle cx="703.3" cy="503.4" r="1.3" fill="#333" opacity="0.36"/><circle cx="320.0" cy="424.1" r="1.7" fill="none" stroke="#777" stroke-width="1.2" opacity="0.34"/><circle cx="1398.8" cy="249.7" r="3.7" fill="none" stroke="#777" stroke-width="1.2" opacity="0.51"/><circle cx="1424.6" cy="495.4" r="1.8" fill="#333" opacity="0.50"/><circle cx="611.5" cy="598.1" r="1.4" fill="#333" opacity="0.33"/><circle cx="65.7" cy="265.9" r="3.1" fill="#333" opacity="0.29"/><circle cx="842.1" cy="317.5" r="1.1" fill="#333" opacity="0.26"/><circle cx="546.1" cy="162.8" r="1.8" fill="#333" opacity="0.44"/><circle cx="1331.9" cy="536.1" r="1.7" fill="none" stroke="#777" stroke-width="1.2" opacity="0.22"/><circle cx="1357.7" cy="256.3" r="1.1" fill="none" stroke="#777" stroke-width="1.2" opacity="0.51"/><circle cx="371.4" cy="448.9" r="1.9" fill="#333" opacity="0.20"/><circle cx="866.8" cy="567.5" r="4.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.35"/><circle cx="550.7" cy="353.0" r="3.2" fill="#333" opacity="0.38"/><circle cx="541.9" cy="317.9" r="3.1" fill="#333" opacity="0.48"/><circle cx="986.5" cy="174.0" r="1.9" fill="none" stroke="#777" stroke-width="1.2" opacity="0.32"/><circle cx="1051.4" cy="647.0" r="2.9" fill="#333" opacity="0.43"/><circle cx="1270.8" cy="591.8" r="3.1" fill="#333" opacity="0.46"/><circle cx="15.0" cy="326.0" r="2.8" fill="#333" opacity="0.44"/><circle cx="1125.8" cy="468.8" r="1.1" fill="#333" opacity="0.26"/><circle cx="48.3" cy="750.3" r="4.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.34"/><circle cx="1392.5" cy="356.3" r="1.9" fill="none" stroke="#777" stroke-width="1.2" opacity="0.45"/><circle cx="2.2" cy="326.0" r="1.6" fill="#333" opacity="0.27"/><circle cx="23.4" cy="644.8" r="3.5" fill="#333" opacity="0.27"/><circle cx="1286.9" cy="198.5" r="1.9" fill="#333" opacity="0.43"/><circle cx="723.0" cy="574.0" r="1.6" fill="#333" opacity="0.46"/><circle cx="396.3" cy="459.5" r="2.7" fill="#333" opacity="0.30"/><circle cx="582.1" cy="376.0" r="1.4" fill="#333" opacity="0.34"/><circle cx="31.3" cy="498.0" r="2.2" fill="#333" opacity="0.20"/><circle cx="657.5" cy="552.0" r="1.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.51"/><circle cx="241.1" cy="484.6" r="4.4" fill="#333" opacity="0.34"/><circle cx="464.9" cy="532.3" r="1.3" fill="none" stroke="#777" stroke-width="1.2" opacity="0.33"/><circle cx="1192.6" cy="443.6" r="3.4" fill="#333" opacity="0.49"/><circle cx="1041.7" cy="308.1" r="3.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.39"/><circle cx="478.3" cy="802.0" r="1.7" fill="#333" opacity="0.36"/><circle cx="1179.2" cy="371.7" r="3.1" fill="none" stroke="#777" stroke-width="1.2" opacity="0.51"/><circle cx="287.8" cy="345.0" r="1.0" fill="none" stroke="#777" stroke-width="1.2" opacity="0.21"/><circle cx="967.3" cy="521.4" r="1.5" fill="#333" opacity="0.49"/><circle cx="1389.1" cy="409.8" r="1.7" fill="#333" opacity="0.20"/><circle cx="287.4" cy="245.7" r="5.1" fill="#333" opacity="0.47"/><circle cx="1024.0" cy="530.8" r="1.3" fill="none" stroke="#777" stroke-width="1.2" opacity="0.26"/><circle cx="804.2" cy="307.8" r="1.8" fill="#333" opacity="0.27"/><circle cx="1213.6" cy="460.1" r="2.4" fill="#333" opacity="0.52"/><circle cx="804.8" cy="255.3" r="3.5" fill="none" stroke="#777" stroke-width="1.2" opacity="0.24"/><circle cx="1379.9" cy="287.8" r="1.8" fill="#333" opacity="0.39"/><circle cx="755.3" cy="571.9" r="3.1" fill="none" stroke="#777" stroke-width="1.2" opacity="0.21"/><circle cx="450.5" cy="279.0" r="3.1" fill="#333" opacity="0.30"/><circle cx="914.2" cy="581.6" r="2.5" fill="none" stroke="#777" stroke-width="1.2" opacity="0.44"/><circle cx="885.1" cy="367.0" r="2.5" fill="none" stroke="#777" stroke-width="1.2" opacity="0.47"/><circle cx="1146.9" cy="609.6" r="2.7" fill="#333" opacity="0.34"/><circle cx="179.1" cy="338.1" r="2.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.28"/><circle cx="1422.9" cy="521.8" r="4.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.46"/><circle cx="1083.6" cy="766.7" r="3.0" fill="none" stroke="#777" stroke-width="1.2" opacity="0.51"/><circle cx="0.8" cy="409.9" r="1.1" fill="#333" opacity="0.29"/><circle cx="1001.2" cy="566.8" r="1.7" fill="#333" opacity="0.29"/><circle cx="1233.4" cy="349.7" r="2.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.52"/><circle cx="1062.0" cy="505.8" r="2.8" fill="none" stroke="#777" stroke-width="1.2" opacity="0.48"/><circle cx="1009.4" cy="687.4" r="2.9" fill="none" stroke="#777" stroke-width="1.2" opacity="0.46"/><circle cx="304.3" cy="386.7" r="1.7" fill="none" stroke="#777" stroke-width="1.2" opacity="0.50"/><circle cx="1104.5" cy="507.4" r="1.4" fill="#333" opacity="0.41"/><circle cx="313.2" cy="301.5" r="1.3" fill="#333" opacity="0.37"/><circle cx="590.9" cy="268.7" r="4.2" fill="#333" opacity="0.19"/><circle cx="600.4" cy="329.4" r="1.1" fill="none" stroke="#777" stroke-width="1.2" opacity="0.50"/><circle cx="255.8" cy="466.0" r="3.0" fill="#333" opacity="0.18"/><circle cx="1211.6" cy="567.6" r="1.6" fill="none" stroke="#777" stroke-width="1.2" opacity="0.35"/><circle cx="1341.4" cy="375.7" r="2.9" fill="#333" opacity="0.18"/><circle cx="859.0" cy="327.7" r="2.7" fill="none" stroke="#777" stroke-width="1.2" opacity="0.20"/><circle cx="404.7" cy="142.8" r="3.2" fill="none" stroke="#777" stroke-width="1.2" opacity="0.51"/><circle cx="83.8" cy="651.8" r="1.4" fill="none" stroke="#777" stroke-width="1.2" opacity="0.23"/><circle cx="626.5" cy="499.6" r="2.8" fill="#333" opacity="0.27"/><circle cx="711.9" cy="426.0" r="1.0" fill="none" stroke="#777" stroke-width="1.2" opacity="0.45"/><circle cx="1027.2" cy="302.8" r="3.1" fill="#333" opacity="0.30"/><circle cx="623.9" cy="203.2" r="1.8" fill="#333" opacity="0.42"/><circle cx="1184.4" cy="429.5" r="3.4" fill="#333" opacity="0.18"/></svg>
+      <div class="cover-index">Analysis of movement</div>
+      <h1>Canopy<br>Network<br>New York.</h1>
+      <p class="cover-sub">An investigation into the relationship between street-tree canopy and everyday pedestrian routes. </p>
+      <button class="enter" id="enterProject" type="button">Explore the project <span>↓</span></button>
+    </div>
+    <div class="cover-bottom"><span>Khushi Shirur</span><span>Scroll to explore</span></div>
+  </section>
+
+  <section class="map-section" id="mapSection">
+    <div class="map-heading"><div><p>Click the map or enter two addresses</p><h2>New york as an urban canopy</h2></div></div>
+    <div class="workspace">
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="map-tools"><button id="reset" type="button">Reset view ↗</button></div>
+      </div>
+      <aside class="analysis-panel" id="analysis" aria-label="Route analysis">
+        <div class="panel-box">
+          <div class="metric">
+            <strong id="shadePercent">—</strong>
+            <span>Estimated route under tree canopy</span>
+            <div class="metric-bar"><i id="metricFill"></i></div>
+          </div>
+        </div>
+        <div class="panel-box">
+          <div class="stats">
+            <div class="stat"><strong id="distance">—</strong><span>Distance</span></div>
+            <div class="stat"><strong id="duration">—</strong><span>Walk time</span></div>
+            <div class="stat"><strong id="treeCount">—</strong><span>Trees encountered</span></div>
+          </div>
+        </div>
+        <div class="panel-box">
+          <div class="panel-label">Route options</div>
+          <div class="route-options" id="routeOptions"></div>
+        </div>
+        <div class="panel-box">
+          <div class="season-wrap">
+            <div class="season-head"><span class="panel-label" style="margin:0">Season</span><b id="seasonValue">Summer</b></div>
+            <input id="season" type="range" min="0" max="3" step="1" value="2" aria-label="Season">
+            <div class="season-ticks"><span>Winter</span><span>Spring</span><span>Summer</span><span>Fall</span></div>
+          </div>
+        </div>
+        <div class="panel-box">
+          <div class="point-grid">
+            <div class="point"><label for="start">POINT A</label><input id="start" autocomplete="off" placeholder="Search a starting address" value="Union Square, New York, NY"></div>
+            <div class="point"><label for="end">POINT B</label><input id="end" autocomplete="off" placeholder="Search a destination" value="Washington Square Park, New York, NY"></div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="routeBtn" type="button">Find 3 routes ↗</button>
+          </div>
+        </div>
+        <div id="status" role="status" aria-live="polite"></div>
+      </aside>
+    </div>
+    <div class="map-caption">
+      <div class="legend"><span><i></i>Street trees</span><span><i class="line"></i>Selected walking route</span><span> A / B Selected points</span></div>
+      <span>Figure-ground / New York</span>
+    </div>
+  </section>
+
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.js"></script>
+<script>
+const MAPBOX_TOKEN = "pk.eyJ1Ijoia2h1c2hpc2hpcnVyIiwiYSI6ImNtdnB4MnczejAxNG8zMXB2N3lhZDdvdWkifQ.CB4TR0SFm9wcIdWj29_nuQ";
+const TREE_DATASET = "https://data.cityofnewyork.us/resource/uvpi-gqnh.json";
+const NYC_CENTER = [-73.9857, 40.7484];
+const BASE_CANOPY_RADIUS_M = 5.0;
+// Scope: Boundary: New York City.
+const NYC_SCOPE_CENTER = [-73.98, 40.705];
+const NYC_SCOPE_RADIUS_M = 25000;
+// leaf = share of full summer canopy that deciduous trees carry in each season (evergreens always keep 1).
+const SEASONS = [
+  {name:"Winter", leaf:0.3,  note:"Deciduous trees are bare, so their canopy is cut sharply. Evergreens keep theirs."},
+  {name:"Spring", leaf:0.7,  note:"Leaves are coming in; deciduous canopy is partly filled."},
+  {name:"Summer", leaf:1.0,  note:"Full leaf cover: the maximum canopy."},
+  {name:"Autumn", leaf:0.6,  note:"Leaves are thinning and dropping; deciduous canopy is partly reduced."}
+];
+let currentSeason = 2;
+const EVERGREEN_RE=/\b(pine|spruce|fir|cedar|hemlock|juniper|arborvitae|yew|holly|cypress|redwood|southern magnolia)\b/;
+const DECIDUOUS_EXCEPT_RE=/bald cypress|dawn redwood|larch|cedar elm/;
+function isEvergreen(name){const n=String(name||"").toLowerCase();return !DECIDUOUS_EXCEPT_RE.test(n)&&EVERGREEN_RE.test(n);}
+const SHADE_SAMPLE_SPACING_M = 5;
+
+const statusEl = document.getElementById("status");
+const hasToken = MAPBOX_TOKEN && MAPBOX_TOKEN !== "YOUR_MAPBOX_PUBLIC_TOKEN";
+let map, trees = [], corridorTrees = [], routeGeoJSON = null, routeStart = null, routeEnd = null, routeOptionsData = [];
+let selectedRouteIndex = 0, bestRouteIndex = 0;
+const pointCoords = {start:null, end:null};
+let nextMapPoint = "A";
+let treeLoadedBounds = "";
+
+function status(message){ statusEl.textContent = message || ""; statusEl.style.display = message ? "block" : "none"; }
+function setText(id, value){ document.getElementById(id).textContent = value; }
+function coordsFrom(row){
+  const pairs = [
+    ["longitude","latitude"],["lon","lat"],["lng","lat"],
+    ["x","y"],["gis_longitude","gis_latitude"]
+  ];
+  for(const [x,y] of pairs){
+    const lon = Number(row[x]), lat = Number(row[y]);
+    if(Number.isFinite(lon)&&Number.isFinite(lat)&&Math.abs(lon)<=180&&Math.abs(lat)<=90&&lon!==0&&lat!==0) return [lon,lat];
+  }
+  for(const key of ["location","geocoded_column","the_geom","point"]){
+    const v = row[key];
+    if(v && typeof v==="object"){
+      if(v.longitude!=null&&v.latitude!=null) return [Number(v.longitude),Number(v.latitude)];
+      if(v.coordinates && v.coordinates.length>=2) return [Number(v.coordinates[0]),Number(v.coordinates[1])];
+    }
+    if(typeof v==="string"){
+      const m = v.match(/POINT\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)/i);
+      if(m) return [Number(m[1]),Number(m[2])];
+    }
+  }
+  return null;
+}
+function features(rows, type){
+  return rows.map((r,i)=>{
+    const c=coordsFrom(r); if(!c) return null;
+    const dbh=Number(r.tree_dbh)||0;
+    return {type:"Feature",geometry:{type:"Point",coordinates:c},properties:{
+      id:r.tree_id||r.job__||r.job_number||r.bin__||i,
+      kind:type,
+      label:r.spc_common||r.spc_latin||"Street tree",
+      latin:r.spc_latin||"",
+      dbh:dbh,
+      health:r.health||"",
+      status:r.status||"",
+      address:[r.address,r.zipcode].filter(Boolean).join(", "),
+      surveyed:r.created_at?String(r.created_at).slice(0,4):"",
+      evergreen:isEvergreen(r.spc_common||r.spc_latin),
+      detail:r.tree_dbh?`DBH: ${r.tree_dbh} in`:"NYC street tree record"
+    }};
+  }).filter(Boolean);
+}
+function bboxForMap(){
+  const b=map.getBounds();
+  return [b.getWest(),b.getSouth(),b.getEast(),b.getNorth()];
+}
+function bboxKey(b){return b.map(n=>n.toFixed(3)).join(",")}
+function updateSource(name,data){
+  const source=map.getSource(name);
+  if(source) source.setData(data);
+}
+function emptyFC(){return {type:"FeatureCollection",features:[]}}
+
+async function loadTrees(force=false){
+  if(!map || !hasToken) return;
+  const b=bboxForMap(), key=bboxKey(b);
+  if(!force && treeLoadedBounds===key) return;
+  treeLoadedBounds=key;
+  // Query by bounding box to avoid downloading the entire census.
+  const [west,south,east,north]=b;
+  const url = TREE_DATASET + `?$limit=5000&$select=tree_id,longitude,latitude,spc_common,spc_latin,tree_dbh,health,status,address,zipcode,created_at&$where=longitude between ${west} and ${east} AND latitude between ${south} and ${north}`;
+  try{
+    const res=await fetch(url);
+    if(!res.ok) throw new Error("Tree data request failed");
+    const rows=await res.json();
+    trees=features(rows,"tree");
+    updateSource("trees", {type:"FeatureCollection",features:trees});
+    if(routeOptionsData.length) updateRouteMetrics(routeOptionsData[selectedRouteIndex].geometry); else setText("treeCount",trees.length.toLocaleString());
+  }catch(e){ console.warn(e); status("Map is active, but the tree dataset could not be loaded for this view. Check the dataset ID or network access."); }
+}
+
+// Load trees around the actual route corridor, rather than relying only on
+// whichever area happened to be visible before the route was requested.
+async function loadTreesForRoutes(routes){
+  if(!map || !hasToken || !routes?.length) return;
+  const coords = routes.flatMap(r => r.geometry?.coordinates || []);
+  if(coords.length < 2) return;
+
+  const lons = coords.map(c => c[0]), lats = coords.map(c => c[1]);
+  const midLat = (Math.min(...lats) + Math.max(...lats)) / 2;
+  const padLat = 45 / 111320;
+  const padLon = 45 / (111320 * Math.max(0.2, Math.cos(midLat * Math.PI / 180)));
+  const west = Math.min(...lons) - padLon;
+  const east = Math.max(...lons) + padLon;
+  const south = Math.min(...lats) - padLat;
+  const north = Math.max(...lats) + padLat;
+  corridorTrees = [];
+  const url = TREE_DATASET +
+    `?$limit=50000&$select=tree_id,longitude,latitude,spc_common,spc_latin,tree_dbh,health,status,address,zipcode,created_at` +
+    `&$where=longitude between ${west} and ${east} AND latitude between ${south} and ${north}`;
+
+  try{
+    const res = await fetch(url);
+    if(!res.ok) throw new Error(`Street-tree data request failed (${res.status})`);
+    const rows = await res.json();
+    corridorTrees = features(rows, "tree");
+    trees = corridorTrees;
+    updateSource("trees", {type:"FeatureCollection", features:trees});
+    treeLoadedBounds = "";
+  }catch(e){
+    console.warn("Could not refresh route-corridor tree data:", e);
+    // Keep the map route usable if the public tree-data endpoint is unavailable.
+    status("Route found, but tree-canopy coverage could not be refreshed from NYC tree data. The displayed estimate may use previously loaded trees.");
+  }
+}
+
+function haversine(a,b){
+  const R=6371000, rad=Math.PI/180, dLat=(b[1]-a[1])*rad, dLon=(b[0]-a[0])*rad;
+  const x=Math.sin(dLat/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+function inScope(c){return haversine(NYC_SCOPE_CENTER,c)<=NYC_SCOPE_RADIUS_M;}
+function scopeCircle(){
+  const [lon,lat]=NYC_SCOPE_CENTER, n=160, dLat=NYC_SCOPE_RADIUS_M/111320, dLon=NYC_SCOPE_RADIUS_M/(111320*Math.cos(lat*Math.PI/180));
+  const ring=[];
+  for(let i=0;i<=n;i++){const t=i/n*2*Math.PI;ring.push([lon+dLon*Math.cos(t),lat+dLat*Math.sin(t)]);}
+  return {type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"LineString",coordinates:ring},properties:{}}]};
+}
+function lineOf(route){return route?.type==="LineString"?route.coordinates:route?.geometry?.coordinates;}
+// Distance (m) from a point to a segment, in a local flat projection.
+function distToSegM(p,a,b){
+  const kx=111320*Math.cos(p[1]*Math.PI/180), ky=111320;
+  const px=(p[0]-a[0])*kx, py=(p[1]-a[1])*ky, bx=(b[0]-a[0])*kx, by=(b[1]-a[1])*ky;
+  const l2=bx*bx+by*by; let t=l2?((px*bx+py*by)/l2):0; t=Math.max(0,Math.min(1,t));
+  return Math.hypot(px-t*bx,py-t*by);
+}
+function treesNearRoute(points,route,radius){
+  const line=lineOf(route); if(!line||line.length<2) return [];
+  const lons=line.map(p=>p[0]), lats=line.map(p=>p[1]);
+  const midLat=(Math.min(...lats)+Math.max(...lats))/2;
+  const padLat=radius/111320, padLon=radius/(111320*Math.cos(midLat*Math.PI/180));
+  const minLon=Math.min(...lons)-padLon, maxLon=Math.max(...lons)+padLon, minLat=Math.min(...lats)-padLat, maxLat=Math.max(...lats)+padLat;
+  const out=[];
+  for(const t of points){
+    const c=t.geometry.coordinates;
+    if(c[0]<minLon||c[0]>maxLon||c[1]<minLat||c[1]>maxLat) continue;
+    for(let i=1;i<line.length;i++){ if(distToSegM(c,line[i-1],line[i])<=radius){out.push(t);break;} }
+  }
+  return out;
+}
+function interpolatePoint(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+function estimateCanopyCoverage(route, treeFeatures){
+  const line=lineOf(route);
+  if(!line || line.length<2 || !treeFeatures.length) return null;
+  const leaf=SEASONS[currentSeason].leaf;
+  const lons=line.map(p=>p[0]), lats=line.map(p=>p[1]);
+  const midLat=(Math.min(...lats)+Math.max(...lats))/2;
+  const latPad=BASE_CANOPY_RADIUS_M/111320, lonPad=BASE_CANOPY_RADIUS_M/(111320*Math.cos(midLat*Math.PI/180));
+  const minLon=Math.min(...lons)-lonPad, maxLon=Math.max(...lons)+lonPad, minLat=Math.min(...lats)-latPad, maxLat=Math.max(...lats)+latPad;
+  // Evergreens keep their full canopy radius; deciduous trees shrink with the season.
+  const candidates=[];
+  for(const t of treeFeatures){
+    const c=t.geometry.coordinates;
+    if(c[0]<minLon||c[0]>maxLon||c[1]<minLat||c[1]>maxLat) continue;
+    candidates.push({c,r:BASE_CANOPY_RADIUS_M*(t.properties.evergreen?1:leaf)});
+  }
+  if(!candidates.length) return 0;
+  let totalLength=0, coveredLength=0;
+  for(let i=1;i<line.length;i++){
+    const a=line[i-1], b=line[i], segmentLength=haversine(a,b);
+    if(!Number.isFinite(segmentLength) || segmentLength===0) continue;
+    const steps=Math.max(1,Math.ceil(segmentLength/SHADE_SAMPLE_SPACING_M));
+    for(let j=0;j<steps;j++){
+      const point=interpolatePoint(a,b,(j+0.5)/steps);
+      totalLength+=segmentLength/steps;
+      const latScale=111320, lonScale=111320*Math.cos(point[1]*Math.PI/180);
+      let covered=false;
+      for(const t of candidates){
+        if(Math.abs(t.c[1]-point[1])*latScale>t.r) continue;
+        if(Math.abs(t.c[0]-point[0])*lonScale>t.r) continue;
+        if(haversine(point,t.c)<=t.r){covered=true;break;}
+      }
+      if(covered) coveredLength+=segmentLength/steps;
+    }
+  }
+  return totalLength>0 ? Math.min(100,Math.round(coveredLength/totalLength*100)) : null;
+}
+function analysisTrees(){return corridorTrees.length?corridorTrees:trees;}
+function updateRouteMetrics(route){
+  if(!route) return;
+  setTreeContext(true);
+  const pool=analysisTrees();
+  const near=treesNearRoute(pool,route,35);
+  setText("treeCount",near.length.toLocaleString());
+  updateSource("route-trees",{type:"FeatureCollection",features:near});
+  const pct=estimateCanopyCoverage(route,pool);
+  setText("shadePercent",pct===null?"—":pct+"%");
+  const fill=document.getElementById("metricFill"); if(fill) fill.style.width=(pct===null?0:pct)+"%";
+  if(routeOptionsData.length) renderRouteOptions();
+}
+function selectRoute(index){
+  if(!routeOptionsData[index]) return;
+  selectedRouteIndex=index;
+  routeGeoJSON.features=routeGeoJSON.features.map((f,i)=>({...f,properties:{...f.properties,selected:i===index}}));
+  updateSource("routes",routeGeoJSON);
+  const route=routeOptionsData[index];
+  setText("distance",(route.distance/1609.344).toFixed(1)+" mi");
+  setText("duration",Math.round(route.duration/60)+" min");
+  updateRouteMetrics(route.geometry);
+  status("");
+}
+function computeBest(){
+  const pool=analysisTrees();
+  const pcts=routeOptionsData.map(r=>estimateCanopyCoverage(r.geometry,pool));
+  let best=0;
+  pcts.forEach((p,i)=>{ const bp=pcts[best]; if((p??-1)>(bp??-1) || ((p??-1)===(bp??-1) && routeOptionsData[i].distance<routeOptionsData[best].distance)) best=i; });
+  bestRouteIndex=best;
+  if(routeGeoJSON){
+    routeGeoJSON.features=routeGeoJSON.features.map((f,i)=>({...f,properties:{...f.properties,best:i===best}}));
+    updateSource("routes",routeGeoJSON);
+  }
+  return pcts;
+}
+function renderRouteOptions(){
+  const container=document.getElementById("routeOptions");
+  if(!container || !routeOptionsData.length) return;
+  const pcts=computeBest();
+  container.innerHTML="";
+  routeOptionsData.forEach((route,index)=>{
+    const pct=pcts[index];
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="route-option"+(index===selectedRouteIndex?" active":"");
+    const left=document.createElement("span");
+    left.innerHTML=`Route ${index+1}${index===bestRouteIndex&&routeOptionsData.length>1?"<em>Most tree cover</em>":""}<small>${(route.distance/1609.344).toFixed(1)} mi · ${Math.round(route.duration/60)} min</small><span class="opt-bar"><b style="width:${pct||0}%"></b></span>`;
+    const right=document.createElement("strong");
+    right.textContent=pct===null?"—":pct+"%";
+    button.append(left,right);
+    button.title="Select this route; percentage is estimated tree-canopy coverage";
+    button.addEventListener("click",()=>selectRoute(index));
+    container.appendChild(button);
+  });
+}
+
+function geocode(query){
+  // Map clicks populate fields as "longitude, latitude"; use those coordinates directly.
+  const coordinateMatch = query.trim().match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if(coordinateMatch){
+    const first=Number(coordinateMatch[1]), second=Number(coordinateMatch[2]);
+    if(Math.abs(first)<=180 && Math.abs(second)<=90) return Promise.resolve([first,second]);
+  }
+  return fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?limit=1&country=us&proximity=-73.9857,40.7484&access_token=${MAPBOX_TOKEN}`)
+    .then(r=>{if(!r.ok)throw new Error("Geocoding failed");return r.json()})
+    .then(d=>{if(!d.features?.length)throw new Error(`Could not find: ${query}`);return d.features[0].center});
+}
+const shortName=n=>String(n||"").replace(/, United States$/,"");
+function showPoints(){
+  const f=[];
+  if(pointCoords.start) f.push({type:"Feature",geometry:{type:"Point",coordinates:pointCoords.start},properties:{label:"A"}});
+  if(pointCoords.end) f.push({type:"Feature",geometry:{type:"Point",coordinates:pointCoords.end},properties:{label:"B"}});
+  if(map&&map.getSource("route-points")) updateSource("route-points",{type:"FeatureCollection",features:f});
+}
+function setTreeContext(hasRoute){
+  if(map&&map.getLayer("trees-layer")) map.setPaintProperty("trees-layer","circle-color",hasRoute?"#b0b0b0":"#111111");
+}
+function clearRoutes(){
+  setTreeContext(false);
+  routeOptionsData=[]; routeGeoJSON=null; selectedRouteIndex=0; bestRouteIndex=0;
+  if(map&&map.getSource("routes")){updateSource("routes",emptyFC());updateSource("route-trees",emptyFC());}
+  const c=document.getElementById("routeOptions"); if(c) c.innerHTML="";
+  ["shadePercent","distance","duration","treeCount"].forEach(id=>setText(id,"—"));
+  const fill=document.getElementById("metricFill"); if(fill) fill.style.width="0";
+}
+function reverseGeocode(c){
+  return fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${c[0]},${c[1]}.json?types=address,poi&limit=1&access_token=${MAPBOX_TOKEN}`)
+    .then(r=>r.json()).then(d=>d.features?.[0]?shortName(d.features[0].place_name):`Dropped pin (${c[1].toFixed(4)}, ${c[0].toFixed(4)})`)
+    .catch(()=>`Dropped pin (${c[1].toFixed(4)}, ${c[0].toFixed(4)})`);
+}
+// Address search with suggestions, limited to the New York City area.
+function attachAutocomplete(inputId,key){
+  const input=document.getElementById(inputId);
+  const list=document.createElement("ul"); list.className="suggest"; list.hidden=true; list.setAttribute("role","listbox");
+  input.parentNode.appendChild(list);
+  let timer, seq=0, items=[], active=-1;
+  const hide=()=>{list.hidden=true;active=-1;};
+  const mark=()=>[...list.children].forEach((li,i)=>li.classList.toggle("on",i===active));
+  function pick(f){
+    input.value=shortName(f.place_name); pointCoords[key]=f.center; hide();
+    clearRoutes(); showPoints();
+    if(key==="start"&&!pointCoords.end) nextMapPoint="B";
+    if(pointCoords.start&&pointCoords.end) findRoute();
+    else if(map) map.easeTo({center:f.center,zoom:Math.max(map.getZoom(),14)});
+  }
+  function render(){
+    list.innerHTML="";
+    items.forEach(f=>{
+      const parts=f.place_name.split(", "), li=document.createElement("li");
+      li.setAttribute("role","option");
+      li.innerHTML=`${escapeHTML(parts[0])}<small>${escapeHTML(parts.slice(1,3).join(", "))}</small>`;
+      li.addEventListener("mousedown",e=>{e.preventDefault();pick(f);});
+      list.appendChild(li);
+    });
+    list.hidden=!items.length;
+  }
+  input.addEventListener("input",()=>{
+    pointCoords[key]=null; clearTimeout(timer);
+    const q=input.value.trim();
+    if(q.length<3){items=[];hide();return;}
+    timer=setTimeout(async()=>{
+      const mine=++seq;
+      try{
+        const r=await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json?autocomplete=true&limit=6&country=us&bbox=-74.35,40.45,-73.65,40.95&proximity=${NYC_CENTER.join(",")}&types=address,poi,neighborhood,place&access_token=${MAPBOX_TOKEN}`);
+        const d=await r.json();
+        if(mine!==seq) return;
+        items=(d.features||[]).filter(f=>inScope(f.center)).slice(0,5); active=-1; render();
+      }catch(e){/* suggestions are optional */}
+    },250);
+  });
+  input.addEventListener("keydown",e=>{
+    if(e.key==="ArrowDown"&&items.length){e.preventDefault();active=(active+1)%items.length;mark();}
+    else if(e.key==="ArrowUp"&&items.length){e.preventDefault();active=(active-1+items.length)%items.length;mark();}
+    else if(e.key==="Enter"){
+      e.preventDefault();
+      if(!list.hidden&&items.length) pick(items[Math.max(active,0)]); else findRoute();
+    }else if(e.key==="Escape") hide();
+  });
+  input.addEventListener("blur",()=>setTimeout(hide,120));
+}
+
+async function fetchWalking(coords,alternatives){
+  const url=`https://api.mapbox.com/directions/v5/mapbox/walking/${coords.map(c=>c.join(",")).join(";")}?alternatives=${alternatives}&geometries=geojson&overview=full&access_token=${MAPBOX_TOKEN}`;
+  const response=await fetch(url);
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.message || `Mapbox Directions request failed (${response.status}). Check token permissions and URL restrictions.`);
+  if(data.code && data.code!=="Ok") throw new Error(data.message || `Mapbox could not route these points (${data.code}).`);
+  return data.routes||[];
+}
+// Share of route A that lies within 25 m of route B.
+function overlapShare(a,b){
+  const la=a.geometry.coordinates, lb=b.geometry.coordinates, step=Math.max(1,Math.floor(la.length/80));
+  let n=0, close=0;
+  for(let i=0;i<la.length;i+=step){
+    n++;
+    for(let j=1;j<lb.length;j++){ if(distToSegM(la[i],lb[j-1],lb[j])<=25){close++;break;} }
+  }
+  return n?close/n:1;
+}
+// Gather up to three genuinely different walking routes between A and B.
+async function getRouteCandidates(start,end){
+  let routes=[];
+  for(const r of await fetchWalking([start,end],true)){ if(routes.every(x=>overlapShare(r,x)<0.9)) routes.push(r); }
+  if(!routes.length) throw new Error("No walking route found for these locations. Try points closer to a public street.");
+  if(routes.length<3){
+    const mid=[(start[0]+end[0])/2,(start[1]+end[1])/2], dist=haversine(start,end);
+    const kx=111320*Math.cos(mid[1]*Math.PI/180), ky=111320;
+    const dx=(end[0]-start[0])*kx, dy=(end[1]-start[1])*ky, len=Math.hypot(dx,dy)||1, nx=-dy/len, ny=dx/len;
+    const base=Math.min(350,Math.max(120,dist*0.18));
+    outer: for(const mult of [1,2]){
+      for(const sign of [1,-1]){
+        if(routes.length>=3) break outer;
+        const off=base*mult*sign, via=[mid[0]+nx*off/kx, mid[1]+ny*off/ky];
+        try{
+          const cand=(await fetchWalking([start,via,end],false))[0];
+          if(cand && cand.distance<=routes[0].distance*1.7+250 && routes.every(x=>overlapShare(cand,x)<0.8)) routes.push(cand);
+        }catch(e){/* skip this detour */}
+      }
+    }
+  }
+  return routes.slice(0,3);
+}
+async function findRoute(){
+  if(!hasToken){status("To activate the map, replace YOUR_MAPBOX_PUBLIC_TOKEN in index.html with your Mapbox public access token.");return;}
+  const a=document.getElementById("start").value.trim(), b=document.getElementById("end").value.trim();
+  if(!a||!b){status("Enter both a starting point and destination.");return;}
+  const btn=document.getElementById("routeBtn");btn.disabled=true;btn.textContent="Finding routes…";
+  try{
+    status("Locating addresses…");
+    const [start,end]=await Promise.all([pointCoords.start||geocode(a),pointCoords.end||geocode(b)]);
+    if(!inScope(start)||!inScope(end)) throw new Error("This website works only inside the circle around New York City. Choose points within it.");
+    pointCoords.start=start; pointCoords.end=end; routeStart=start; routeEnd=end; showPoints();
+    status("Comparing walking routes…");
+    const routes=await getRouteCandidates(start,end);
+    routeOptionsData=routes; selectedRouteIndex=0;
+    routeGeoJSON={type:"FeatureCollection",features:routes.map((r,i)=>({type:"Feature",geometry:r.geometry,properties:{index:i,distance:r.distance,duration:r.duration,selected:i===0,best:false}}))};
+    updateSource("routes",routeGeoJSON);
+    const bounds=new mapboxgl.LngLatBounds(start,start);
+    routes.forEach(r=>r.geometry.coordinates.forEach(c=>bounds.extend(c)));
+    map.fitBounds(bounds,{padding:{top:90,bottom:100,left:70,right:70},maxZoom:16});
+    status("Measuring tree cover along each route…");
+    await loadTreesForRoutes(routes);
+    computeBest();
+    selectRoute(bestRouteIndex);
+    status("");
+  }catch(e){console.error(e);status(e.message||"Something went wrong. Check your token and address inputs.");}
+  finally{btn.disabled=false;btn.textContent="Find 3 routes ↗";}
+}
+// Black figure-ground when zoomed out, softening to grey as you zoom in.
+const BUILDING_FILL=["interpolate",["linear"],["zoom"],13,"#111111",15,"#b9b9b9"];
+function applyMapPalette(){
+  // Architectural figure-ground: building footprints against a white field (grey when zoomed in).
+  const layers=map.getStyle().layers||[];
+  for(const layer of layers){
+    const id=layer.id.toLowerCase();
+    try{
+      if(layer.type==="background") map.setPaintProperty(layer.id,"background-color","#ffffff");
+      if(layer.type==="fill"){
+        if(/building/.test(id)) map.setPaintProperty(layer.id,"fill-color",BUILDING_FILL);
+        else if(/water|park|grass|green|wood|landcover|national-park|pitch|landuse/.test(id)) map.setPaintProperty(layer.id,"fill-color","#ffffff");
+        else map.setPaintProperty(layer.id,"fill-color","#ffffff");
+        if(map.getPaintProperty(layer.id,"fill-opacity")!==undefined && /building/.test(id)) map.setPaintProperty(layer.id,"fill-opacity",1);
+      }
+      if(layer.type==="fill-extrusion" && /building/.test(id)){
+        map.setPaintProperty(layer.id,"fill-extrusion-color",BUILDING_FILL);
+        map.setPaintProperty(layer.id,"fill-extrusion-opacity",1);
+      }
+      if(layer.type==="line"){
+        if(/road|street|transportation|path|bridge|tunnel/.test(id)){
+          map.setPaintProperty(layer.id,"line-color","#d0d0d0");
+          if(map.getPaintProperty(layer.id,"line-opacity")!==undefined) map.setPaintProperty(layer.id,"line-opacity",1);
+        } else if(/water/.test(id)) map.setPaintProperty(layer.id,"line-color","#111111");
+      }
+      if(layer.type==="symbol"){
+        // Suppress labels and icons for a clean architectural drawing.
+        if(map.getLayoutProperty(layer.id,"visibility")!==undefined) map.setLayoutProperty(layer.id,"visibility","none");
+      }
+    }catch(err){/* Some basemap layers do not support every paint property. */}
+  }
+}
+function initMap(){
+  if(!hasToken){
+    document.getElementById("map").innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;padding:40px;text-align:center;color:#74766e;font:12px Georgia,"Times New Roman",serif;line-height:1.7">MAPBOX PREVIEW<br><br>ADD YOUR PUBLIC TOKEN TO LOAD THE INTERACTIVE MAP</div>';
+    status("Add a Mapbox public token to activate mapping, geocoding, and walking routes.");
+    return;
+  }
+  mapboxgl.accessToken=MAPBOX_TOKEN;
+  map=new mapboxgl.Map({container:"map",style:"mapbox://styles/mapbox/light-v11",center:NYC_CENTER,zoom:13.2,minZoom:10,maxBounds:[[-74.45,40.35],[-73.45,41.05]],attributionControl:true,projection:"mercator"});
+  map.addControl(new mapboxgl.NavigationControl({showCompass:false}),"bottom-right");
+  map.on("load",()=>{
+    applyMapPalette();
+    map.addSource("trees",{type:"geojson",data:emptyFC()});
+    map.addLayer({id:"trees-layer",type:"circle",source:"trees",paint:{"circle-radius":["interpolate",["linear"],["zoom"],11,2,16,4],"circle-color":"#111111","circle-opacity":.9,"circle-stroke-width":1,"circle-stroke-color":"#ffffff"}});
+    map.addSource("scope",{type:"geojson",data:scopeCircle()});
+    map.addLayer({id:"scope-line",type:"line",source:"scope",paint:{"line-color":"#111111","line-width":1,"line-opacity":.85}});
+    map.addLayer({id:"scope-label",type:"symbol",source:"scope",layout:{"symbol-placement":"line","symbol-spacing":420,"text-field":"New York City · this website works only inside this circle","text-font":["Open Sans Regular","Arial Unicode MS Regular"],"text-size":10,"text-letter-spacing":.12,"text-offset":[0,-0.9]},paint:{"text-color":"#111111","text-halo-color":"#ffffff","text-halo-width":2}});
+    map.addSource("routes",{type:"geojson",data:emptyFC()});
+    map.addLayer({id:"route-line",type:"line",source:"routes",layout:{"line-join":"round","line-cap":"round","line-dasharray":[2,1.5]},paint:{"line-color":"#111111","line-width":["case",["==",["get","selected"],true],4.5,["==",["get","best"],true],3.2,2.2],"line-opacity":["case",["==",["get","selected"],true],1,.55]}});
+    map.addSource("route-trees",{type:"geojson",data:emptyFC()});
+    map.addLayer({id:"route-tree-layer",type:"circle",source:"route-trees",paint:{"circle-radius":["interpolate",["linear"],["zoom"],11,3.5,16,7],"circle-color":"#111111","circle-opacity":.95,"circle-stroke-width":1.5,"circle-stroke-color":"#ffffff"}});
+    map.addSource("route-points",{type:"geojson",data:emptyFC()});
+    map.addLayer({id:"route-point-layer",type:"circle",source:"route-points",paint:{"circle-radius":7,"circle-color":"#ffffff","circle-stroke-width":2,"circle-stroke-color":"#111111"}});
+    map.addLayer({id:"route-point-labels",type:"symbol",source:"route-points",layout:{"text-field":["get","label"],"text-font":["Open Sans Bold","Arial Unicode MS Bold"],"text-size":12,"text-offset":[0,1.2],"text-allow-overlap":true},paint:{"text-color":"#111111","text-halo-color":"#ffffff","text-halo-width":2}});
+    // Hover a tree dot on the selected route to read its details (tap on touch screens).
+    const tip=new mapboxgl.Popup({closeButton:false,closeOnClick:false,className:"tree-tip",maxWidth:"260px",offset:12});
+    const showTip=e=>{const f=e.features[0];tip.setLngLat(f.geometry.coordinates.slice()).setHTML(treeTipHTML(f.properties)).addTo(map);};
+    map.on("mousemove","route-tree-layer",e=>{map.getCanvas().style.cursor="pointer";showTip(e);});
+    map.on("mouseleave","route-tree-layer",()=>{map.getCanvas().style.cursor="";tip.remove();});
+    map.on("click","route-tree-layer",showTip);
+    applySeasonStyle();
+    // Click an empty map location to set A, then B; subsequent clicks alternate.
+    map.on("click",(e)=>{
+      if(map.queryRenderedFeatures(e.point,{layers:["route-tree-layer"]}).length) return; // tree tooltip, not a new point
+      const coords=[Number(e.lngLat.lng.toFixed(6)),Number(e.lngLat.lat.toFixed(6))];
+      if(!inScope(coords)){status("This website works only inside the circle around New York City. Choose a point within it.");return;}
+      const aInput=document.getElementById("start"), bInput=document.getElementById("end");
+      const label=(input,key)=>{input.value="Locating address…";reverseGeocode(coords).then(n=>{if(pointCoords[key]===coords)input.value=n;});};
+      if(nextMapPoint==="A"){
+        clearRoutes();
+        routeStart=coords; routeEnd=null;
+        pointCoords.start=coords; pointCoords.end=null; bInput.value="";
+        label(aInput,"start"); showPoints();
+        nextMapPoint="B";
+        status("A selected · choose B on the map or type an address.");
+      }else{
+        routeEnd=coords;
+        pointCoords.end=coords; label(bInput,"end"); showPoints();
+        nextMapPoint="A";
+        status("B selected · finding routes…");
+        findRoute();
+      }
+    });
+    loadTrees(true);
+  });
+  let debounce;
+  map.on("moveend",()=>{clearTimeout(debounce);debounce=setTimeout(()=>{loadTrees();if(routeOptionsData.length)updateRouteMetrics(routeOptionsData[selectedRouteIndex].geometry);},300)});
+}
+function treeTipHTML(p){
+  const dbh=Number(p.dbh)||0, leaf=SEASONS[currentSeason].leaf;
+  const age=dbh>0?"≈ "+Math.max(1,Math.round(dbh*2))+" yrs (est.)":"Newly planted";
+  const canopy=(p.evergreen===true||p.evergreen==="true")?"Evergreen · full canopy":"Deciduous · "+Math.round(leaf*100)+"% canopy in "+SEASONS[currentSeason].name.toLowerCase();
+  const rows=[["Age",age],["Trunk",dbh>0?dbh+" in diameter":""],["Health",p.health],["Status",p.status],["This season",canopy],["Address",p.address],["Surveyed",p.surveyed]]
+    .filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${escapeHTML(r[1])}</dd>`).join("");
+  return `<h4>${escapeHTML(p.label||"Street tree")}</h4>${p.latin?`<em>${escapeHTML(p.latin)}</em>`:""}<dl>${rows}</dl>`;
+}
+function applySeasonStyle(){
+  if(!map||!map.getLayer("trees-layer")) return;
+  const o=0.35+0.65*SEASONS[currentSeason].leaf; // bare deciduous trees draw fainter
+  for(const [id,base] of [["trees-layer",.9],["route-tree-layer",.95]])
+    map.setPaintProperty(id,"circle-opacity",["case",["==",["get","evergreen"],true],base,base*o]);
+}
+function setSeason(i){
+  currentSeason=i;
+  setText("seasonValue",SEASONS[i].name);
+  applySeasonStyle();
+  if(routeOptionsData.length) updateRouteMetrics(routeOptionsData[selectedRouteIndex].geometry);
+}
+function showPopup(e,type){
+  const p=e.features[0].properties;
+  new mapboxgl.Popup({closeButton:true}).setLngLat(e.lngLat).setHTML(`<strong>${escapeHTML(p.label||type)}</strong><br><span style="font-size:11px">${escapeHTML(p.detail||"Record")}</span>`).addTo(map);
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+document.getElementById("enterProject").addEventListener("click",()=>document.getElementById("mapSection").scrollIntoView({behavior:"smooth"}));
+document.getElementById("season").addEventListener("input",e=>setSeason(Number(e.target.value)));
+setSeason(currentSeason);
+document.getElementById("routeBtn").addEventListener("click",findRoute);
+document.getElementById("reset").addEventListener("click",()=>{if(map)map.flyTo({center:NYC_CENTER,zoom:13.2});});
+attachAutocomplete("start","start");
+attachAutocomplete("end","end");
+initMap();
+</script>
+</body>
+</html>
